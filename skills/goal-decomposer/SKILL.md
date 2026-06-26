@@ -171,6 +171,9 @@ description: 把已收斂的專案規格分解成帶依賴關係的 goal 圖與�
 - 觸發：≥ 2 個 goal 共用的介面（事件名、payload、實體欄位、數值表）
 - 內容：字面值，不是描述——事件名全列、payload 給 JSON 實例（不只 schema）、
   數值表給完整數字
+- 行為 / 規則類介面（定價、贈金、折扣、資格、狀態轉移）：除字面值外必附 **SBE 驗收表**——
+  ≥3 列「情境 × 具體輸入 → 預期輸出」（真實數字，含 1 正常 / 1 邊界 / 1 fallback）。
+  此表 = 下游 goal 與 specmit scorecard 棘輪共用的「對的標準」，不可只寫抽象描述
 - 凍結：goal 執行期間不可修改。要改 → 回到 decomposer 重新發版
   （C1 → C1.v2），同時列出受影響 goal 清單並重置其狀態
 - **house-default 處理契約**（步驟零之二有讀到 house-profile 時）：屬利齒類別的介面
@@ -201,7 +204,7 @@ description: 把已收斂的專案規格分解成帶依賴關係的 goal 圖與�
 | 檔案 | 內容 |
 |------|------|
 | spec/goal-graph.json | 依賴圖（schema 1.0），含 execution_plan + **project_setup**（見下） |
-| spec/goals/G*.md | 自包含 goal 檔，五元素格式（成果/驗證/約束/迭代/錯誤處理）+ 前置裁決 + 凍結介面 + 自檢 footer |
+| spec/goals/G*.md | 自包含 goal 檔，五元素格式（成果/驗證/約束/迭代/錯誤處理）+ 前置裁決 + 凍結介面 + 自檢 footer。**驗證元素**：含分支/數值/資格/狀態邏輯的 goal 必用 SBE 例證表（情境×具體輸入→預期輸出、真實數字） |
 | spec/contracts/C*.md | 凍結介面契約 |
 | adapters/* | 四平台投影（CLAUDE.md / .cursor/rules / copilot-instructions.md / system-prompt.md） |
 
@@ -236,6 +239,7 @@ STATE_FINAL.known_risks 中前綴「邊界缺口」的條目，是 idea-to-spec 
 
 - [ ] 規格的每條驗收條件被**恰好一個** goal 認領（輸出對照表：驗收 → goal）；
       跨端驗收先依拆半規則拆開，兩半各有 owner 且 seam 由 G-FINAL 認領，才算通過
+- [ ] 每個含分支/數值/資格/狀態邏輯的 goal，其「驗證」元素是 **SBE 例證表**（≥3 列 情境×具體輸入→預期輸出、真實數字、含正常/邊界/fallback）——空白或只寫「測試通過」即不輸出
 - [ ] 接線矩陣無空格（每個介面：伺服器 handler、客戶端發送方、客戶端接收方都有 owner goal）
 - [ ] 導航表每一條跳轉邊被某個 goal 的驗收條件認領；root route `/` 有 owner（G0）
 - [ ] **archetype baseline 覆蓋**（archetype=呈現型/混合 時）：dark-zone-baseline 類型 F 的每個標準區塊（含其 L3 媒體槽 + 後台填料路徑）要嘛有 owner goal、要嘛在「明確不做」顯式列出；每個宣告的後台/admin 面有可達入口（F-12 對稱律）。交易型專案本項略過
