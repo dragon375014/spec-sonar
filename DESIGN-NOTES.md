@@ -69,7 +69,7 @@ spec-kit（GitHub 的 spec-driven 開發工具，與本專案近親）在 issue 
 **狀態：** ✅ 已實作（2026-06-27 下午）——`dark-zone-baseline.md` 加 **M0.5 archetype 分叉樁**（交易型/呈現型/混合，舊 5 型收為交易型子型）+ **類型 F 呈現型網站 baseline**（F-11 標準區塊 / F-12 可達性對稱律 / F-13 信任頁是產品 + L1/L2/L3 完備性階梯）；`goal-decomposer/SKILL.md` 步驟七加「archetype baseline 覆蓋」自檢。Audit Mode 共讀 baseline **自動受惠**。源於一條「為什麼管線產出後端 90 分、前端 10 分」的端到端診斷對話。
 
 ### 背景 / 問題
-實測：把一個 idea 跑過 RequiBridge → idea-to-spec → goal-decomposer → 執行，**跟後端/DB 相關的部分都很順，前端 UI/UX 只有 10 分**。例：做品牌官網，產出 header 只有 2 個選項、沒有「關於我」、有後台卻沒入口可達。
+實測：把一個 idea 跑過上游需求匯入層 → idea-to-spec → goal-decomposer → 執行，**跟後端/DB 相關的部分都很順，前端 UI/UX 只有 10 分**。例：做品牌官網，產出 header 只有 2 個選項、沒有「關於我」、有後台卻沒入口可達。
 
 逐站追蹤發現**管線並不缺前端器官**（用戶旅程維度、兩段邊界掃描、導航表、接線矩陣、G0、G-FINAL 都在）。真正的洞是三層：
 
@@ -84,7 +84,7 @@ spec-kit（GitHub 的 spec-driven 開發工具，與本專案近親）在 issue 
 
 1. **落點 = `dark-zone-baseline.md`（一處修、兩模式亮）**：from-zero（idea-to-spec 步驟三）與 brownfield（Audit Mode A2）共讀此檔，故 archetype 軸加此處則兩路同時長眼。
 2. **兩層結構**：第一層 M0 modality（已存在，列印在這層）；第二層 archetype 只長在「螢幕」下 = **交易型應用 / 呈現型網站 / 混合**。既有 5 類型包收進「交易型應用」當子類（純加法）。
-3. **判定 = infer-first + 一行確認**：archetype 從 solution_map/前幾輪答案/project-scanner 掃碼**推定**（痛點類別 ≠ archetype，是不同軸），再以 B 類推定句一行確認（猜錯=上線才爆，性質同 M0）。粗類別在 client-facing 端（RequiBridge）即可，深挖子類交執行端。
+3. **判定 = infer-first + 一行確認**：archetype 從 solution_map/前幾輪答案/project-scanner 掃碼**推定**（痛點類別 ≠ archetype，是不同軸），再以 B 類推定句一行確認（猜錯=上線才爆，性質同 M0）。粗類別在 client-facing 端（上游需求匯入層）即可，深挖子類交執行端。
 4. **呈現型 baseline**：①標準區塊（首頁/關於我/商品服務/內容/聯絡 + 頁尾法務）②可達性對稱律（凡宣告存在的面都要有可抵達入口，含後台）③信任頁是產品不是裝飾。
 5. **三層完備性階梯**：L1 存在 / L2 可達 / **L3 充實**——一個面需要圖/影，就必須同時有**媒體槽**（頁面內圖片/影片區塊）+ **後台填料路徑**（上傳/選圖/儲存）；生成成「一坨文字、沒圖槽、後台無放圖的路」= 不完整。L3 機械可驗（grep 媒體區塊 + admin route），順手修 R3。**L3 的檢查是「填得進去嗎」三問**（2026-06-27 dogfood 9453americantimetest 修正——只問「有沒有槽」會放過空殼）：(a) 有媒體槽？(b) 有**真**的填料路徑（非 mock 的上傳+儲存+picker）？(c) 槽**實際填了**沒（非全 null）？只過 (a) = 結構齊全、料全空的空殼（9453 實證：有 `PhotoFrame` 槽 + `image_key` 欄 + admin 圖片輸入，但上傳是 mock / r2-sign 501 stub、`image_key` 全 null → 整站空殼 = 它的「前端 10 分」）。
 6. **補全模式（brownfield）= 復用 `tools/project-scanner.py` + Audit Mode**（拿 archetype baseline 當尺差集照出缺/薄的面），specmit 僅加薄編排動詞，**不另造掃描器**（防 D2 雙真相源）。掃描照出「哪些不完整」、人排序「先補哪個」。
@@ -96,7 +96,7 @@ spec-kit（GitHub 的 spec-driven 開發工具，與本專案近親）在 issue 
 
 ### 影響面
 - spec-sonar：`dark-zone-baseline.md`（archetype 軸 + 呈現型 baseline + L1/L2/L3）、`goal-decomposer/SKILL.md`（步驟七一條自檢）；Audit Mode 共讀 baseline **自動受惠**。
-- RequiBridge：planner/solution_map 多一個 archetype tag 進 spec-seed。
+- 上游需求匯入層：planner/solution_map 多一個 archetype tag 進 spec-seed。
 - specmit：`bin/` 加薄「補全」動詞。
 
 ### ⚠️ 不要改回去
@@ -156,7 +156,7 @@ ADR-002 把 L3 升成「填得進去嗎」三問，但留了一個遞迴的洞�
 ### 為什麼是這個形狀
 - **把人工接縫換成「主動問」而非「自動接」**：端到端可一路按到底，但每段拍板權還在人手上（符合「outer-loop 回人」的既有刻意人閘）。
 - specmit 是末棒，跑完回報 run-report；BLOCKED / failed / resume 仍回人，不自動接。
-- RequiBridge → idea-to-spec 那條交接走**私有**端（RequiBridge 私有），不在本公開 repo。
+- 上游需求匯入層 → idea-to-spec 那條交接走**私有**端，不在本公開 repo。
 
 ### ⚠️ 不要改回去
 - **不要**把「主動提議」變成「自動推進」（跳過人的確認）——那會奪走拍板權、也會在 BLOCKED 時硬衝。

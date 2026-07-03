@@ -69,9 +69,9 @@ API 裸跑時都**沒有** `AskUserQuestion`，所以**不可**用「我是不�
 
 ---
 
-## 步驟零之二：暖啟動 —— 若有 RequiBridge planner 交接（在 5–7 輪冷問之前先看）
+## 步驟零之二：暖啟動 —— 若有上游需求匯入層的 planner 交接（在 5–7 輪冷問之前先看）
 
-若 facilitator 指向一份 RequiBridge 的 planner（`planner_technical_selection.md`，或 build repo 帶進來的交接），**先讀它，別冷開場**。planner 已經把「發現」那段做掉了，你只消費它的子集當已確立亮區：
+若 facilitator 指向一份上游（私有）需求匯入層產出的 planner（`planner_technical_selection.md`，或 build repo 帶進來的交接），**先讀它，別冷開場**。planner 已經把「發現」那段做掉了，你只消費它的子集當已確立亮區：
 
 | 從 planner 讀 | 當作 |
 |---|---|
@@ -83,7 +83,7 @@ API 裸跑時都**沒有** `AskUserQuestion`，所以**不可**用「我是不�
 
 **只收斂 Cat-B 切片**：planner 標 A（自動化藍圖）/ C（人工）的不進這份 spec（A 走藍圖庫、C 是人工）。若第一刀零 Cat-B → 回報「此案無 specmit 範疇」並讓位。
 
-暖啟動後：**跳過步驟二的冷背景調查**，直接從 §5 開放問題進收斂，通常 **2–3 輪**到 handoff（不是冷的 5–7 輪）。STATE 的 `bright` 預填 planner 已定項、`dark` 預填 §5 開放問題。契約見 RequiBridge `docs/specmit-handoff-contract.md`。
+暖啟動後：**跳過步驟二的冷背景調查**，直接從 §5 開放問題進收斂，通常 **2–3 輪**到 handoff（不是冷的 5–7 輪）。STATE 的 `bright` 預填 planner 已定項、`dark` 預填 §5 開放問題。交接契約細節由上游需求匯入層維護（私有，本 skill 不需知道其位置）。
 
 **無 planner → 照常冷開場**（下面步驟一起跑）。
 
