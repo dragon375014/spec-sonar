@@ -128,6 +128,10 @@ The skill instruction files are currently authored in **Traditional Chinese**. T
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). The highest-value contributions are new dark-zone dimensions backed by real post-mortems, product-type extension packs, and adapter formats for additional platforms.
 
+## 📮 The story behind this
+
+I'm a solo dev running a coffee brand who taught myself to build this toolchain with AI. I write up the reasoning (and the scars) at **[coffeeshooters.com/content](https://coffeeshooters.com/content)** — start with **["A Forty-Turn Conversation That Turned a Vague Idea Into an Open-Source Toolchain: spec-sonar, Part 1"](https://coffeeshooters.com/content/spec-sonar-design-journal-part-1-en)**. Two-week newsletter, no spam — subscribe on any article.
+
 ## License
 
 [MIT](LICENSE)

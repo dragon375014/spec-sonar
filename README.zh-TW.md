@@ -126,6 +126,10 @@ npx specmit init
 
 見 [CONTRIBUTING.zh-TW.md](CONTRIBUTING.zh-TW.md)。最有價值的貢獻：有真實失敗案例佐證的新暗區維度、產品類型擴充包、更多平台的 adapter 格式。
 
+## 📮 這個工具背後的故事
+
+我是一人品牌創辦人，白天烘豆、晚上跟 AI 一起把這套工具鏈生出來。開發過程（連同踩過的坑）我都寫成文章，放在 **[coffeeshooters.com/content](https://coffeeshooters.com/content)**——可以先讀 **[「spec-sonar 設計全紀錄（上）：把一個模糊想法收斂成開源工具鏈」](https://coffeeshooters.com/content/spec-sonar-design-journal-part-1)**。兩週一封電子報，不轟炸信箱，在任何一篇文章都能訂閱。
+
 ## 授權
 
 [MIT](LICENSE)
