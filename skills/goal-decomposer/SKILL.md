@@ -54,7 +54,12 @@ description: 把已收斂的專案規格分解成帶依賴關係的 goal 圖與�
 **讀順序（命中即停）：**
 1. `./.reuse/house-profile.json`（專案本地覆寫）
 2. 環境變數 `$HOUSE_PROFILE` 指向的檔（執行者全域）
-3. 都沒有 → 中性預設、跳過本步、照常跑（公開路徑走這條）
+3. 都沒有 → 中性預設、照常跑（公開路徑走這條）。**但不得靜默**——見下方「供給狀態告示」。
+
+**供給狀態告示（fail-loud，鐵律）：** 缺席會靜默放行是這個閘最容易的失效模式（讀不到就跳過、永遠不報自己漏了完備性）。因此**不論命中與否，都在分解輸出頂端印一行狀態**，讓「有沒有套到完備性」變成可見事實而非隱形預設：
+- **命中** → 印：`✅ house-profile 已載入（來源：<1 或 2>）— 設計時完備性已套用，命中 N 條 house_default / M 條 house_ux_rule 已烤進契約。`
+- **缺席** → 印：`⚠️ house-profile 未供給（讀順序 1、2 皆無）— 設計時完備性未套用，本次分解只用中性預設；house_defaults / sharp_edges / house_ux_rules 全部 0 貢獻。若你是本工具鏈擁有者：供給方式見 BOOTSTRAP（`npx specmit init` 會自動投放 `./.reuse/house-profile.json`）。公開使用者可忽略此行。`
+- 這一行是**分解報告的必印項**，不是可選 log。缺席不是「沒問題」，是「這輪的完備性綠燈不算數」——把它講出來。
 
 **讀到後怎麼用：**
 - `house_defaults[]`：生成契約檔 / 前置裁決時，對命中 `emits_requirement` 的 goal，把該 default **烤成具體值**寫進契約（不是寫「見 house-profile」，是寫死數字 / 規則）。
@@ -274,7 +279,7 @@ STATE_FINAL.known_risks 中前綴「邊界缺口」的條目，是 idea-to-spec 
 - [ ] goal-graph.json 通過 schema 驗證（references/goal-graph.schema.json）
 - [ ] clarify 類項目清零（或明確標記為已接受預設值）
 - [ ] 盲審已執行且發現項已處置（見步驟七之二）
-- [ ] house-profile 命中的 default 已套進對應契約 / 前置裁決（烤成具體值，非「見 house-profile」）；無 house-profile 時本項略過
+- [ ] house-profile 命中的 default 已套進對應契約 / 前置裁決（烤成具體值，非「見 house-profile」）；**無 house-profile 時不是靜默略過——分解輸出頂端必已印「⚠️ house-profile 未供給」告示（見步驟零之二「供給狀態告示」），缺這行即不輸出**
 
 ---
 
