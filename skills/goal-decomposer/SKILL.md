@@ -68,6 +68,14 @@ description: 把已收斂的專案規格分解成帶依賴關係的 goal 圖與�
 - `house_ux_rules[]`（互動/UX 慣例，跨品牌 — ADR-009）：對 **UI 型 goal**（產出顧客可見視覺面 / 後台頁 / 表單 / list / 生成流程），把命中 `emits_requirement` 的 UX 規則**烤成驗收條件**。重點幾條：
   - `screenshot-before-ship`：凡產出顧客可見視覺面的 goal，驗收**必含**「build 後截圖（375/768/1280）+ 自評 floor-guard + 把畫面攤給人做最終判」。scorecard 驗「截圖**產出且 surface**」（機械可驗）；**視覺品味的好壞判給人，executor / scorecard 不當品味裁判**（agent 是醜的地板守門員、人是 80 分裁判）。
   - `anti-slop-checklist` / `break-sparseness-rhythm` / `blocked-state-disclosure` / `multi-entry-feature-parity` 等命中的，寫成該 goal 的**負向驗收**（testable「別…」：別單欄文字堆、別只放 1 張圖、別把唯一動作藏成小灰字、別讓多入口漂移）。
+  - `browser-capability-matrix`（**觸發條件不是「顧客可見」，是「依賴瀏覽器能力」**）：goal 產出的面若用到**媒體播放 / 相機 / 麥克風 / 檔案下載 / 離線或 Service Worker / 推播 / 支付或地圖 SDK / WebGL**，驗收**必含**下列三軸——**三軸缺一，該 goal 的綠燈不算數**：
+    | 軸 | 驗收必含 | 為什麼 `screenshot-before-ship` 蓋不到 |
+    |---|---|---|
+    | **引擎** | 至少在 **WebKit** 上真跑一次該能力（不是截圖，是實際觸發並斷言它有作用） | 那條驗的是**視窗寬度**（375/768/1280）且通常跑在 Blink。iOS 上**所有**瀏覽器（含名為 Chrome 的那個）底層都是 WebKit，而 WebKit 對多數瀏覽器能力都比 Blink 嚴格 |
+    | **狀態** | 在「**第二次造訪**」跑一次（Service Worker 已 `controller`、快取已暖、localStorage 已有值） | 自動化測試預設每次全新 context ⇒ 永遠是乾淨的第一次造訪。**只有回訪者會壞的缺陷，開發者結構上測不到** |
+    | **傳輸** | 寫出這個能力依賴哪些 HTTP 語意（**Range / streaming / CORS / SSE**），以及**自己在中間插了幾層**會改寫它（SW、proxy、CDN 規則、rewrite） | 截圖只證明「畫面長對了」，不證明「位元組拿得到」 |
+    **範疇取自查詢，不取自記憶**：那三個寬度、那一個引擎，是人從記憶挑的。有分析數據（GA4 之類）就**從真實訪客的裝置/瀏覽器分布生成矩陣**；沒有數據時明寫「矩陣取自預設清單、未經實測分布校準」，別讓它看起來像量過的。
+    **出身**：某專案把音檔做成播放器，桌機正常、跨引擎截圖全綠、上線後在真 iPhone 上回報「不支援此格式」。編碼、faststart、Content-Type、Range 全部查過都對。真因是**自己幾個月前寫的一條 Service Worker 快取規則**：它攔截整個資產網域（含音檔），而該網域不回 CORS 標頭 ⇒ SW 的 `fetch()` 只拿得到 **opaque response**（無 status、無 header、**不能回應 Range**）⇒ 媒體元素判定來源不可用。三軸各自都會抓到它，而既有的截圖軸一軸都抓不到。
   - 值為品牌專屬的（色票 / 字 / 形）**不在此烤死**——那走 `house_aesthetics` / 設計模子（per-brand），本層只烤「機制型」UX 慣例。
   - 與 archetype baseline（步驟七自檢）互補：baseline 管「該有的面有沒有」，house_ux_rules 管「那些面長得能不能用」。
 
@@ -269,6 +277,7 @@ STATE_FINAL.known_risks 中前綴「邊界缺口」的條目，是 idea-to-spec 
 - [ ] 導航表每一條跳轉邊被某個 goal 的驗收條件認領；root route `/` 有 owner（G0）
 - [ ] **archetype baseline 覆蓋**（archetype=呈現型/混合 時）：dark-zone-baseline 類型 F 的每個標準區塊（含其 L3 媒體槽 + 後台填料路徑）要嘛有 owner goal、要嘛在「明確不做」顯式列出；每個宣告的後台/admin 面有可達入口（F-12 對稱律）。交易型專案本項略過
 - [ ] **house_ux_rules 覆蓋**（步驟零之二讀到 `house_ux_rules` 且專案有 UI 面時 — ADR-009）：每個 UI 型 goal 的驗收已烤進命中的 UX 規則；凡產出顧客可見視覺面的 goal 至少帶 `screenshot-before-ship`（截圖 → 人做 80 判）驗收。無 house-profile 的公開使用者本項略過（中性預設、照常跑）
+- [ ] **依賴瀏覽器能力的 goal 有三軸驗收**（`browser-capability-matrix`，ADR-009）：goal 的產出用到媒體播放 / 相機 / 麥克風 / 檔案下載 / 離線或 Service Worker / 推播 / 支付或地圖 SDK / WebGL 時，驗收必含**引擎軸**（至少 WebKit 上真跑該能力）、**狀態軸**（第二次造訪、SW 已接管時再跑一次）、**傳輸軸**（寫出依賴的 HTTP 語意與自己插了幾層會改寫它）。三軸缺一即不輸出。**`screenshot-before-ship` 不能代替本項**——那條驗的是視窗寬度，不是執行環境。不碰上述能力的 goal 本項略過
 - [ ] **UI 型 goal 有 Surface contract**：每個碰 UI 面的 goal，其「驗證」元素含狀態行與接縫行。**狀態行**需通過具體性門檻（呈現位置 + 呈現內容 + 與其他態的區分點；同義反覆如「錯誤：顯示錯誤訊息」，或錯誤態與空資料態共用同一呈現位置卻無區分，一律視為套話）；**接縫行**需完成錯誤碼/欄位/延後能力三線差集，差集已補上驗收條件或寫進延後清單。缺這個區塊、或狀態行/接縫行任一項未達標，即為編譯錯誤、不輸出，比照 SBE 鐵律。純後端 / 資料 only 的 goal 本項略過
 - [ ] G0 與 G-FINAL 存在；同批次 goal 的產出檔案清單兩兩不重疊
 - [ ] 圖無環，batches 覆蓋全部 goal
