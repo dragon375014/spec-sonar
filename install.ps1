@@ -16,7 +16,9 @@ $script:drift = 0
 function Place($from, $to) {
   if (-not (Test-Path $from)) { Write-Output "  X 缺來源檔：$from"; $script:drift = 1; return }
   if ($Check) {
-    $same = (Test-Path $to) -and -not (Compare-Object (Get-Content $from -Raw) (Get-Content $to -Raw))
+    # 換行符正規化後再比（理由同 install.sh：否則恆報一次假漂移）
+    $norm = { param($p) (Get-Content $p -Raw) -replace "`r`n", "`n" }
+    $same = (Test-Path $to) -and ((& $norm $from) -eq (& $norm $to))
     if ($same) { Write-Output "  OK $(Split-Path $to -Leaf)" }
     else { Write-Output "  !! 漂移/缺少：$to"; $script:drift = 1 }
   } else {

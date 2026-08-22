@@ -50,9 +50,10 @@ AI coding agent 很少因為「不會寫程式」而失敗，它們失敗在**�
 
 ```bash
 git clone https://github.com/<you>/spec-sonar
-# 安裝 skills 到 Claude Code
-cp -r skills/idea-to-spec  ~/.claude/skills/
-cp -r skills/goal-decomposer ~/.claude/skills/
+cd spec-sonar
+# 安裝三支 skill 到 Claude Code
+bash install.sh          # Windows：pwsh -File install.ps1
+bash install.sh --check  # 之後想看正本與已裝副本的差異
 ```
 
 1. 跟 Claude 說你的想法——「我想做一個瑜珈教室預約系統」。idea-to-spec 引擎跑 5–7 輪聚焦問答，用 `<STATE>` 區塊追蹤亮區/暗區，最後交付 `README.md` + `CLAUDE.md` + `STATE_FINAL.json`。
@@ -105,7 +106,8 @@ spec-sonar 是 AI 開發工具鏈的**收斂＋分解層**（第一、二層）�
 ```bash
 npx specmit init
 ```
-裝好後在 Claude Code 說「跑完整管線」，即可執行整條 pipeline。
+裝好後在 Claude Code 逐段走：「我想做一個…」→「分解這份規格」→ 把 goal 卡片一次一張交給 agent session。
+（⚠️ 以前說「跑完整管線」會自動分派整張圖，**那支 runner 已於 2026-08-07 歸檔**——見下方「執行期」。）
 
 - **下游**——[`goal-workflow-designer`](https://github.com/dragon375014/goal-workflow-designer) 負責單一任務塑形軸：其 `goal` skill 定義本 repo goal 檔沿用的五元素格式；`workflow-shaper` 處理同質批次 fan-out（同一檢查跑 N 個單位），不在本 repo 範圍內。
 - **執行期**——第三層（`specmit` runner）已於 **2026-08-07 歸檔**；唯一一份真正上過線的 goal 圖繞過了它。有實績的路徑是：**agent session 直讀自包含的 goal 卡片，一次一張、逐張驗收**。`npx specmit init` 仍然是安裝器、[specmit/ECOSYSTEM.md](https://github.com/dragon375014/specmit/blob/main/ECOSYSTEM.md) 仍然是總圖——退場的只有 runner。[`claude-skills-governance-meta`](https://github.com/dragon375014/claude-skills-governance-meta) 看守執行模型；[`agent-work-board`](https://github.com/dragon375014/agent-work-board) 協調平行 session。

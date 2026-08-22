@@ -240,6 +240,18 @@ def render(root: Path, r: dict, caps: dict) -> str:
     if r["socket_on"] or r["socket_emit"]:
         w("- socket.on: " + ", ".join(sorted(r["socket_on"])[:40]))
         w("- socket.emit: " + ", ".join(sorted(r["socket_emit"])[:40]))
+    if not (r["routes"] or r["socket_on"] or r["socket_emit"]):
+        # An empty section reads as "this project has no API". It is not the same
+        # claim as "the detector found nothing", and the difference is load-bearing:
+        # this scanner only sees CALL-EXPRESSION routing. File-based routing is
+        # structurally invisible to it, so the column is always empty for those stacks.
+        w("- ⬜ **none detected — NOT the same as \"this project has no API\"**.")
+        w("  Detected shapes: `app|router|server|api.get/post/...(\"/path\")`, "
+          "Python `@x.route/get/post(...)` decorators, socket.io `.on()/.emit()`.")
+        w("  **Blind to file-based routing** — Nuxt/Nitro `server/api/**`, "
+          "Next.js `app/**/route.ts`, SvelteKit `+server.ts`, "
+          "Supabase Edge Functions `supabase/functions/*/index.ts`. "
+          "For those stacks, count endpoints by file path instead.")
     w("")
     w("## 6. Data Model Signatures")
     for line in r["models"][:caps["models"]]:

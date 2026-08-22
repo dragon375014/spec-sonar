@@ -51,9 +51,10 @@ AI coding agents rarely fail because they can't write code. They fail because of
 
 ```bash
 git clone https://github.com/<you>/spec-sonar
-# install the skills into Claude Code
-cp -r skills/idea-to-spec  ~/.claude/skills/
-cp -r skills/goal-decomposer ~/.claude/skills/
+cd spec-sonar
+# install all three skills into Claude Code
+bash install.sh          # Windows: pwsh -File install.ps1
+bash install.sh --check  # later: show drift between this repo and the installed copies
 ```
 
 1. Tell Claude about your idea — *"I want to build a booking system for my yoga studio"*. The idea-to-spec engine runs 5–7 focused rounds, tracking bright/dark zones in a `<STATE>` block, and hands off `README.md` + `CLAUDE.md` + `STATE_FINAL.json`.
@@ -107,7 +108,8 @@ spec-sonar is the **converge + decompose layer** (Layers 1–2) of an AI-dev too
 ```bash
 npx specmit init
 ```
-Then, in Claude Code, say *"run the pipeline"* (「跑完整管線」) to execute the whole chain.
+Then work the chain one skill at a time in Claude Code: *"I want to build …"* → *"decompose this spec"* → hand the goal cards to an agent session **one at a time**.
+(⚠️ Saying *"run the pipeline"* used to auto-dispatch the whole graph. That runner was **archived 2026-08-07** — see **At execution time** below.)
 
 - **Downstream** — [`goal-workflow-designer`](https://github.com/dragon375014/goal-workflow-designer) owns the single-task shaping axis: its `goal` skill defines the five-element goal format this repo's goal files reuse, and its `workflow-shaper` handles homogeneous fan-out (the same check across N units), which is out of scope here.
 - **At execution time** — Layer 3 (the `specmit` runner) was **archived 2026-08-07**; the only goal graph that ever shipped bypassed it. The path with a track record is: **an agent session reads the self-contained goal cards directly, one at a time, accepting each before moving on**. `npx specmit init` is still the installer and [specmit/ECOSYSTEM.md](https://github.com/dragon375014/specmit/blob/main/ECOSYSTEM.md) is still the map — only the runner is retired. [`claude-skills-governance-meta`](https://github.com/dragon375014/claude-skills-governance-meta) guards the executor models; [`agent-work-board`](https://github.com/dragon375014/agent-work-board) coordinates parallel sessions.

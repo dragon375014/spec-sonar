@@ -27,7 +27,10 @@ place() {
   local from="$1" to="$2"
   if [ ! -f "$from" ]; then echo "  ❌ 缺來源檔：$from"; drift=1; return; fi
   if [ "$CHECK" = "1" ]; then
-    if [ -f "$to" ] && cmp -s "$from" "$to"; then
+    # 換行符正規化後再比 —— 本腳本 cp 的是 repo 工作目錄那份（可能 CRLF），
+    # 而 `specmit init` 從 GitHub 抓的是 LF 原檔。逐位元組比會恆報一次假漂移，
+    # 而一個永遠紅一次的漂移偵測器，等於在訓練人忽略它。
+    if [ -f "$to" ] && cmp -s <(tr -d '' < "$from") <(tr -d '' < "$to"); then
       echo "  ✅ $(basename "$to")"
     else
       echo "  ⚠️  漂移/缺少：$to"; drift=1
