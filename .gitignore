@@ -6,3 +6,9 @@ node_modules/
 .venv/
 venv/
 *.log
+
+# 個人私有名清單（check-public-safe.py 讀它）—— 絕不進版控
+.private-names
+
+# 本機盤點筆記
+_現況速讀-*.md

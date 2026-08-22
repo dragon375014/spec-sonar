@@ -86,7 +86,7 @@ spec-kit（GitHub 的 spec-driven 開發工具，與本專案近親）在 issue 
 2. **兩層結構**：第一層 M0 modality（已存在，列印在這層）；第二層 archetype 只長在「螢幕」下 = **交易型應用 / 呈現型網站 / 混合**。既有 5 類型包收進「交易型應用」當子類（純加法）。
 3. **判定 = infer-first + 一行確認**：archetype 從 solution_map/前幾輪答案/project-scanner 掃碼**推定**（痛點類別 ≠ archetype，是不同軸），再以 B 類推定句一行確認（猜錯=上線才爆，性質同 M0）。粗類別在 client-facing 端（上游需求匯入層）即可，深挖子類交執行端。
 4. **呈現型 baseline**：①標準區塊（首頁/關於我/商品服務/內容/聯絡 + 頁尾法務）②可達性對稱律（凡宣告存在的面都要有可抵達入口，含後台）③信任頁是產品不是裝飾。
-5. **三層完備性階梯**：L1 存在 / L2 可達 / **L3 充實**——一個面需要圖/影，就必須同時有**媒體槽**（頁面內圖片/影片區塊）+ **後台填料路徑**（上傳/選圖/儲存）；生成成「一坨文字、沒圖槽、後台無放圖的路」= 不完整。L3 機械可驗（grep 媒體區塊 + admin route），順手修 R3。**L3 的檢查是「填得進去嗎」三問**（2026-06-27 dogfood 9453americantimetest 修正——只問「有沒有槽」會放過空殼）：(a) 有媒體槽？(b) 有**真**的填料路徑（非 mock 的上傳+儲存+picker）？(c) 槽**實際填了**沒（非全 null）？只過 (a) = 結構齊全、料全空的空殼（9453 實證：有 `PhotoFrame` 槽 + `image_key` 欄 + admin 圖片輸入，但上傳是 mock / r2-sign 501 stub、`image_key` 全 null → 整站空殼 = 它的「前端 10 分」）。
+5. **三層完備性階梯**：L1 存在 / L2 可達 / **L3 充實**——一個面需要圖/影，就必須同時有**媒體槽**（頁面內圖片/影片區塊）+ **後台填料路徑**（上傳/選圖/儲存）；生成成「一坨文字、沒圖槽、後台無放圖的路」= 不完整。L3 機械可驗（grep 媒體區塊 + admin route），順手修 R3。**L3 的檢查是「填得進去嗎」三問**（2026-06-27 dogfood 旗艦標的 T1（私有） 修正——只問「有沒有槽」會放過空殼）：(a) 有媒體槽？(b) 有**真**的填料路徑（非 mock 的上傳+儲存+picker）？(c) 槽**實際填了**沒（非全 null）？只過 (a) = 結構齊全、料全空的空殼（T1 實證：有 `PhotoFrame` 槽 + `image_key` 欄 + admin 圖片輸入，但上傳是 mock / r2-sign 501 stub、`image_key` 全 null → 整站空殼 = 它的「前端 10 分」）。
 6. **補全模式（brownfield）= 復用 `tools/project-scanner.py` + Audit Mode**（拿 archetype baseline 當尺差集照出缺/薄的面），specmit 僅加薄編排動詞，**不另造掃描器**（防 D2 雙真相源）。掃描照出「哪些不完整」、人排序「先補哪個」。
 7. **下游強制**：goal-decomposer 步驟七自檢加一條「archetype baseline 覆蓋」——每個 baseline 區塊（含 L3 媒體槽+後台路徑）要嘛有 owner goal、要嘛在「明確不做」顯式列出。
 
@@ -105,7 +105,7 @@ spec-kit（GitHub 的 spec-driven 開發工具，與本專案近親）在 issue 
 - **不要**把「導航表/旅程覆蓋通過」當「前端完整」——它們驗的是相對於已宣告 scope 的一致性，不是相對於 archetype baseline 的完備性。
 
 ### 參考
-- N=1 dogfood 目標：真實 90/10 網站碼 `9453americantimetest`。
+- N=1 dogfood 目標：真實 90/10 網站碼 旗艦標的 **T1**（私有）。
 - 完整診斷（逐站 10 掉點 + 設計來回）：CS 專案 `文檔/自動化服務飛輪規劃/管線_archetype完備性軸_診斷與修法設計_2026-06-27.md`。
 
 ---
@@ -134,7 +134,7 @@ ADR-002 把 L3 升成「填得進去嗎」三問，但留了一個遞迴的洞�
 - **不要**讓「沒有 house-profile」變成報錯——公開使用者沒有它是正常路徑，必須優雅降級。
 
 ### 參考
-- 值的家：執行者私有 reuse-hub（公開 repo 不需知道，故此處不展開）。
+- 值的家：執行者的私有知識庫（公開 repo 只定插槽、不寫來源名 —— 見 ADR-003）。
 - 完整討論（worth-it 診斷 + 公私分割）：CS 專案 `文檔/自動化服務飛輪規劃/管線完備性工作流_線索分類與狀態_2026-06-27.md` §D/§F。
 
 ---
@@ -188,7 +188,7 @@ A6 安全 lens：archetype=網頁/Supabase 時加跑，**warn-only（只報不�
 
 ### 參考
 - 公開 ruleset：governance-meta `playbooks/supabase-web-security-gate.md`。
-- 萃取來源（私有完整 20 條目錄）：消費者本地（CS `文檔/安全坑目錄_P0-P2_*`）。
+- 萃取來源（私有完整 20 條目錄）：消費者本地（私有專案的內部文件）。
 
 ---
 
@@ -197,7 +197,7 @@ A6 安全 lens：archetype=網頁/Supabase 時加跑，**warn-only（只報不�
 **狀態：** 已實作，`modes/audit-mode.md` A7 + `goal-decomposer/SKILL.md` Audit 模式列。
 
 ### 背景 / 問題
-Audit Mode（含 A6 安全 lens、archetype 完備）跑完會出一堆 finding。想把「該修的」自動接續往下 kickoff（→ goal-decomposer → specmit）。但**不能無腦自動修全部**——9453 實審證明：findings 裡很多是 **✅ 已做對**（S-01/12/16…）、或**刻意延後的 roadmap**（line-pay 模組四、entitlement 模組五是 501/mock，是路線圖不是 bug）、或**刻意 allowlist**（fn_available_slots 對 anon）。全自動修會：動壞已對的、提前蓋延後的功能、「修」掉故意的。
+Audit Mode（含 A6 安全 lens、archetype 完備）跑完會出一堆 finding。想把「該修的」自動接續往下 kickoff（→ goal-decomposer → specmit）。但**不能無腦自動修全部**——T1 實審證明：findings 裡很多是 **✅ 已做對**（S-01/12/16…）、或**刻意延後的 roadmap**（line-pay 模組四、entitlement 模組五是 501/mock，是路線圖不是 bug）、或**刻意 allowlist**（fn_available_slots 對 anon）。全自動修會：動壞已對的、提前蓋延後的功能、「修」掉故意的。
 
 ### 決策
 **照出 → triage → 人選 → 才 kickoff**（不是自動修全部）：
@@ -217,7 +217,7 @@ Audit Mode（含 A6 安全 lens、archetype 完備）跑完會出一堆 finding�
 
 ### 參考
 - 觸發鏈：Audit Mode A6/A7 → goal-decomposer（Audit）→ specmit（ADR-004 接力）。
-- 驗證靶：9453americantimetest（安全幾乎全 ✅、L3 媒體與 Cookie 是 fix-now；line-pay/entitlement 是 roadmap，正好示範三桶）。
+- 驗證靶：旗艦標的 T1（私有）（安全幾乎全 ✅、L3 媒體與 Cookie 是 fix-now；line-pay/entitlement 是 roadmap，正好示範三桶）。
 
 ---
 
@@ -299,7 +299,7 @@ ADR-002（archetype 完備性軸）/ ADR-005（安全 lens）/ ADR-006（audit�
 **狀態：** 已實作——`goal-decomposer/SKILL.md` 步驟零之二（house-profile 讀取多吃 `house_ux_rules[]`）+ 步驟七自檢加「house_ux_rules 覆蓋」。是 ADR-002（archetype 完備性）的姊妹：archetype 管「該有的**面**有沒有」，本案管「那些面**長得能不能用**」。
 
 ### 背景 / 問題
-ADR-002 補了「該有的面有沒有」（archetype baseline），但留一個洞：**面存在、可達、甚至填了料，仍可以醜得沒人想用**。實測（旗艦 9453 + 體系自省）：管線每個閘門都建在文字/程式碼上（goal / 契約 / grep / build / git diff），**沒有任何環節把畫面 render 出來用眼睛看**——「pipeline is blind」。結果 UI goal 可以 100% verified（seam 全接、build 全綠）同時畫面醜，因為沒有任何閘門在測量視覺品質。
+ADR-002 補了「該有的面有沒有」（archetype baseline），但留一個洞：**面存在、可達、甚至填了料，仍可以醜得沒人想用**。實測（旗艦標的 T1 + 體系自省）：管線每個閘門都建在文字/程式碼上（goal / 契約 / grep / build / git diff），**沒有任何環節把畫面 render 出來用眼睛看**——「pipeline is blind」。結果 UI goal 可以 100% verified（seam 全接、build 全綠）同時畫面醜，因為沒有任何閘門在測量視覺品質。
 
 同時診斷出兩件事：(1) 消費者本地早有一支「視覺品質閘門」skill（CS `ui-presentation`，2026-06-14 粗糙面板事故後做），含 anti-slop checklist + mockup-before-build + **screenshot-before-ship**——但它 project-local、沒接進管線。(2) 這類 UX 慣例（跨品牌通用，如 blocked-state 揭露 / 多入口同契約 / 破稀疏節奏）與**品牌視覺品味**（per-brand：色/字/形）是**兩種東西**，混在一起會把品牌色當通用預設（同把 `loss_rate 12%` 當全域的錯）。
 
@@ -313,7 +313,7 @@ ADR-002 補了「該有的面有沒有」（archetype baseline），但留一個
 ### 為什麼是這個形狀（關鍵）
 - **視覺閘走 goal 驗收、不走引擎**：把 screenshot-before-ship 烤進 UI goal 的 acceptance，executor 滿足它、scorecard 驗證據——管線引擎零改動、零風險。比在 runner 加特殊 step 乾淨。
 - **公私分離第六次**（ADR-001/003/004/005/008/本案）：機制公開（讀 house_ux_rules）、值私有（規則內容）、品牌視覺更私有（模子）。三層：`house_defaults`（工程利齒）/ `house_ux_rules`（通用互動 UX）/ 模子（per-brand 視覺）。
-- **N-紀律**：讀取機制 N≥2-clean（同 house_defaults）；`screenshot-before-ship` N≥2（CS ui-presentation + 9453 兩專案）。其餘規則的可信度由私有 `confidence` 欄標、使用者自決；公開機制不 hardcode 任何單例規則。
+- **N-紀律**：讀取機制 N≥2-clean（同 house_defaults）；`screenshot-before-ship` N≥2（另一個私有專案的 ui-presentation + T1，兩專案）。其餘規則的可信度由私有 `confidence` 欄標、使用者自決；公開機制不 hardcode 任何單例規則。
 
 ### 影響面
 - spec-sonar：`goal-decomposer/SKILL.md`（步驟零之二 +1 bullet、步驟七 +1 自檢）。**不改 specmit 引擎**、不改 dark-zone-baseline（archetype 軸已在）。
@@ -327,5 +327,5 @@ ADR-002 補了「該有的面有沒有」（archetype baseline），但留一個
 
 ### 參考
 - 值的家 + 完整 ≈15 條清單 + 三層分類：執行者私有（公開 repo 不需知道）。
-- 證據鏈：CS `文檔/設計地基模子/00_三層分類與house_ux_rules候選_2026-06-29.md`（#8 同款唯讀挖掘）；旗艦 9453 視覺迴路實證（screenshot-before-ship + 破稀疏節奏過 80）。
+- 證據鏈：私有專案的設計地基分類文件（2026-06-29）（#8 同款唯讀挖掘）；旗艦標的 T1 視覺迴路實證（screenshot-before-ship + 破稀疏節奏過 80）。
 - prior-art：消費者本地 `ui-presentation` skill 是本案的 project-local 前身；本案把它的通用核心升到管線層。
