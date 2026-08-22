@@ -108,7 +108,7 @@ npx specmit init
 裝好後在 Claude Code 說「跑完整管線」，即可執行整條 pipeline。
 
 - **下游**——[`goal-workflow-designer`](https://github.com/dragon375014/goal-workflow-designer) 負責單一任務塑形軸：其 `goal` skill 定義本 repo goal 檔沿用的五元素格式；`workflow-shaper` 處理同質批次 fan-out（同一檢查跑 N 個單位），不在本 repo 範圍內。
-- **執行期**——[`specmit`](https://github.com/dragon375014/specmit) 執行分解後的 goal 圖；[`claude-skills-governance-meta`](https://github.com/dragon375014/claude-skills-governance-meta) 看守執行模型；[`agent-work-board`](https://github.com/dragon375014/agent-work-board) 協調平行 session。
+- **執行期**——第三層（`specmit` runner）已於 **2026-08-07 歸檔**；唯一一份真正上過線的 goal 圖繞過了它。有實績的路徑是：**agent session 直讀自包含的 goal 卡片，一次一張、逐張驗收**。`npx specmit init` 仍然是安裝器、[specmit/ECOSYSTEM.md](https://github.com/dragon375014/specmit/blob/main/ECOSYSTEM.md) 仍然是總圖——退場的只有 runner。[`claude-skills-governance-meta`](https://github.com/dragon375014/claude-skills-governance-meta) 看守執行模型；[`agent-work-board`](https://github.com/dragon375014/agent-work-board) 協調平行 session。
 
 ## 語言說明
 
@@ -120,7 +120,7 @@ npx specmit init
 - [ ] Eval harness：量測暗區覆蓋率與 goal 冷啟動通過率
 - [ ] Audit Mode 與 Conflict Analysis Mode 打包成可執行 skill
 - [ ] 更多端到端範例（B2B SaaS、Marketplace、內部工具）
-- [x] `goal-graph.json` 執行器（自動按批次分派給模型）——已由 [specmit](https://github.com/dragon375014/specmit) 實現
+- [~] `goal-graph.json` 執行器（自動按批次分派給模型）——曾由 [specmit](https://github.com/dragon375014/specmit) 實現，但已於 **2026-08-07 歸檔**（從未跑過任何一次真實交付）。繼任做法：agent session 逐張讀 goal 卡片。
 
 ## 貢獻
 

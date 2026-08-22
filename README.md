@@ -110,7 +110,7 @@ npx specmit init
 Then, in Claude Code, say *"run the pipeline"* (「跑完整管線」) to execute the whole chain.
 
 - **Downstream** — [`goal-workflow-designer`](https://github.com/dragon375014/goal-workflow-designer) owns the single-task shaping axis: its `goal` skill defines the five-element goal format this repo's goal files reuse, and its `workflow-shaper` handles homogeneous fan-out (the same check across N units), which is out of scope here.
-- **At execution time** — [`specmit`](https://github.com/dragon375014/specmit) runs the decomposed goal graph; [`claude-skills-governance-meta`](https://github.com/dragon375014/claude-skills-governance-meta) guards the executor models; [`agent-work-board`](https://github.com/dragon375014/agent-work-board) coordinates parallel sessions.
+- **At execution time** — Layer 3 (the `specmit` runner) was **archived 2026-08-07**; the only goal graph that ever shipped bypassed it. The path with a track record is: **an agent session reads the self-contained goal cards directly, one at a time, accepting each before moving on**. `npx specmit init` is still the installer and [specmit/ECOSYSTEM.md](https://github.com/dragon375014/specmit/blob/main/ECOSYSTEM.md) is still the map — only the runner is retired. [`claude-skills-governance-meta`](https://github.com/dragon375014/claude-skills-governance-meta) guards the executor models; [`agent-work-board`](https://github.com/dragon375014/agent-work-board) coordinates parallel sessions.
 
 ## Language note
 
@@ -122,7 +122,7 @@ The skill instruction files are currently authored in **Traditional Chinese**. T
 - [ ] Eval harness: measure dark-zone coverage and goal cold-start pass rate
 - [x] Audit Mode packaged as a runnable skill — shipped as `skills/audit-existing-project/` (brownfield entry; auto-installed by `specmit init`). Conflict Analysis Mode still pending.
 - [ ] More end-to-end examples (B2B SaaS, marketplace, internal tool)
-- [x] `goal-graph.json` execution runner (auto-dispatch batches to models) — shipped as [specmit](https://github.com/dragon375014/specmit)
+- [~] `goal-graph.json` execution runner (auto-dispatch batches to models) — shipped as [specmit](https://github.com/dragon375014/specmit), then **archived 2026-08-07** (never ran a real delivery). Superseded by: an agent session reading the goal cards one at a time.
 
 ## Contributing
 

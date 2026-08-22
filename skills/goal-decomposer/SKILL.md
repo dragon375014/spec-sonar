@@ -186,7 +186,10 @@ description: 把已收斂的專案規格分解成帶依賴關係的 goal 圖與�
   數值表給完整數字
 - 行為 / 規則類介面（定價、贈金、折扣、資格、狀態轉移）：除字面值外必附 **SBE 驗收表**——
   ≥3 列「情境 × 具體輸入 → 預期輸出」（真實數字，含 1 正常 / 1 邊界 / 1 fallback）。
-  此表 = 下游 goal 與 specmit scorecard 棘輪共用的「對的標準」，不可只寫抽象描述
+  此表 = 下游 goal 驗收時的「對的標準」，不可只寫抽象描述
+  （⚠️ 2026-08-22 訂正：原本寫「與 specmit scorecard 棘輪共用」——
+  那個 scorecard 住在 `workflows/idea-to-mvp.js`，而 L3 已於 2026-08-07 歸檔。
+  這張表現在的消費者是**逐張執行 goal 卡片的那個 agent session**，不是任何自動化棘輪。）
 - 凍結：goal 執行期間不可修改。要改 → 回到 decomposer 重新發版
   （C1 → C1.v2），同時列出受影響 goal 清單並重置其狀態
 - **house-default 處理契約**（步驟零之二有讀到 house-profile 時）：屬利齒類別的介面
@@ -319,10 +322,31 @@ STATE_FINAL.known_risks 中前綴「邊界缺口」的條目，是 idea-to-spec 
 
 ## 步驟八：接力提議（輸出 goal 圖後，能力閘 — ADR-004）
 
-輸出 `goal-graph.json` + `goals/` 並盲審處置完後**主動提議跑管線**，不要讓用戶為了前進而重打「跑管線」。同 ADR-001 能力閘：
-- **有 `AskUserQuestion` 類工具** → 問一題：「goal 圖好了（N 個 goal、M 批、葉節點 K 個）。要現在接力跑完整管線（specmit / idea-to-mvp）嗎？」選項：[建議 — 現在跑（specmit）] / [我先看 goal 圖] / [先停在這]。
+輸出 `goal-graph.json` + `goals/` 並盲審處置完後**主動提議下一步**，不要讓用戶為了前進而重打暗號。
+
+### 🔴 2026-08-22 訂正：不要再提議跑 specmit
+
+在此之前這一步的推薦選項是「現在跑（specmit）」。**那條路 2026-08-07 就沒了** ——
+`specmit` 的 L3 執行層（`workflows/idea-to-mvp.js` + bridge skill）已歸檔，
+理由逐字寫在 `specmit/skills/specmit/SKILL.md:4` 與 `specmit/ECOSYSTEM.md` 的橫幅：
+**runner 從未跑過任何真實交付；唯一一份上過正式站的 goal 圖繞過了它。**
+
+⚠️ 這條訂正遲了兩週，而遲到的原因值得記下來：`specmit/bin/pipeline.js:38-43` 在 8/07
+把 bridge skill 從安裝清單註解掉了，但**它不會刪掉已經裝在機器上的那一份** ——
+「我們不再出貨它」≠「已經裝了的機器上它會消失」。所以歸檔之後，
+舊機器上那支 skill 還在自稱「跑完整管線時 trigger 我」。
+
+### 現在該提議什麼
+
+- **有 `AskUserQuestion` 類工具** → 問一題：「goal 圖好了（N 個 goal、M 批、葉節點 K 個）。要現在開始逐張執行嗎？」
+  選項：[建議 — 現在開始，一次一張] / [我先看 goal 圖] / [先停在這]。
 - **沒有** → 文字提議同內容。
-- 用戶選「現在跑」→ **進 specmit**，讀剛輸出的 `goal-graph.json`。
+- 用戶選「現在開始」→ **直接讀第一張 goal 卡片開始做**，做完驗收再拿下一張。
+  goal 卡是**自包含**的（那是分解時的硬性要求），所以不需要任何 bridge 或 runner 把它們串起來。
 - 選別的 → 停。
 
-> 為什麼同 idea-to-spec 步驟九：把「使用者重打暗號」的人工接縫換成「主動問下一步」。specmit 是末棒，跑完回報 run-report；outer-loop（BLOCKED / failed / resume）仍回人拍板（刻意人閘，不自動接）。
+> 為什麼是「一次一張」而不是「一口氣派完」：唯一有實績的那次（leeayogaOS）就是這樣跑的。
+> 一口氣派完的版本寫出來過、也裝上去過，但**一次都沒有真的交付過東西** ——
+> 那是「拓撲閉合 ≠ 會轉」的實例，不是還沒來得及用。
+> outer-loop（BLOCKED / failed / resume）仍回人拍板，刻意人閘，不自動接。
+
